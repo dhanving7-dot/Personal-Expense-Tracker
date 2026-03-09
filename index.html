@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinFlow – Expense Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       LOGIN PAGE  (CO1: HTML Fundamentals + CSS Glassmorphism)
+  ════════════════════════════════════════════════════ -->
+  <section id="login-page" role="main" aria-label="Login Screen">
+
+    <!-- Animated Background Orbs -->
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+    <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+    <!-- Glass Login Card -->
+    <article class="glass-card login-card" aria-label="Login form">
+      <header class="login-header">
+        <div class="logo-mark" aria-hidden="true">
+          <span class="logo-icon">◈</span>
+          <span class="logo-text">FinFlow</span>
+        </div>
+        <h1 class="login-title">Welcome Back</h1>
+        <p class="login-subtitle">Sign in to your financial dashboard</p>
+      </header>
+
+      <!-- CO2: HTML Forms & Semantic Tags -->
+      <form id="login-form" novalidate aria-label="Login credentials">
+        <div class="form-field">
+          <label for="login-email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">✉</span>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="login-pass">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⬡</span>
+            <input
+              type="password"
+              id="login-pass"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-pass" id="toggle-pass" aria-label="Toggle password visibility">👁</button>
+          </div>
+        </div>
+
+        <p class="login-error hidden" id="login-error" role="alert">⚠ Invalid credentials. Try: any email + "1234"</p>
+
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <footer class="login-footer">
+        <p>Demo credentials: <strong>any email</strong> · password: <strong>1234</strong></p>
+      </footer>
+    </article>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN APP  (CO2: Semantic Tags + CSS Grid Layout)
+  ════════════════════════════════════════════════════ -->
+  <div id="app" class="hidden" role="application" aria-label="FinFlow Dashboard">
+
+    <!-- ── SIDEBAR (CO2: Semantic + Layout) ── -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+
+      <!-- Brand -->
+      <div class="sidebar-brand">
+        <div class="logo-mark">
+          <span class="logo-icon" aria-hidden="true">◈</span>
+          <span class="logo-text">FinFlow</span>
+        </div>
+        <button class="sidebar-close" id="sidebar-close" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" data-tab="dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">⊞</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="#" class="nav-link" data-tab="transactions" aria-label="Transactions">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span class="nav-label">Transactions</span>
+          <span class="nav-badge" id="tx-count-badge">0</span>
+        </a>
+        <a href="#" class="nav-link" data-tab="budget" aria-label="Budget">
+          <span class="nav-icon" aria-hidden="true">◎</span>
+          <span class="nav-label">Budget</span>
+        </a>
+        <a href="#" class="nav-link" data-tab="analytics" aria-label="Analytics">
+          <span class="nav-icon" aria-hidden="true">⟁</span>
+          <span class="nav-label">Analytics</span>
+        </a>
+        <a href="#" class="nav-link" data-tab="income" aria-label="Income">
+          <span class="nav-icon" aria-hidden="true">💰</span>
+          <span class="nav-label">Income</span>
+          <span class="nav-badge" id="income-count-badge">0</span>
+        </a>
+      </nav>
+
+      <!-- Currency Switcher (CO4: DOM Manipulation) -->
+      <div class="sidebar-widget" aria-label="Currency selector">
+        <p class="widget-label">Currency</p>
+        <div class="select-wrap">
+          <select id="currency-select" aria-label="Select currency">
+            <!-- Dynamically populated by JavaScript -->
+          </select>
+          <span class="select-arrow" aria-hidden="true">▾</span>
+        </div>
+      </div>
+
+      <!-- User profile chip -->
+      <div class="sidebar-user" id="sidebar-user" aria-label="Logged in user">
+        <div class="user-avatar" id="user-avatar" aria-hidden="true">A</div>
+        <div class="user-meta">
+          <strong id="user-name-display">Alex</strong>
+          <small id="user-email-display">alex@finflow.app</small>
+        </div>
+        <button class="btn-logout" id="logout-btn" title="Sign out" aria-label="Sign out">⏻</button>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <div class="main-wrap">
+
+      <!-- TOP BAR -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <h2 class="topbar-title" id="topbar-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <div class="search-wrap" role="search" aria-label="Search transactions">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Search transactions…"
+              aria-label="Filter transactions"
+            />
+          </div>
+          <button class="btn btn-primary" id="open-add-modal" aria-label="Add new expense">
+            <span aria-hidden="true">+</span> Add Expense
+          </button>
+          <div class="date-chip" aria-label="Today's date" id="today-chip"></div>
+        </div>
+      </header>
+
+      <!-- ──────────────────────────────────────────────
+           TAB: DASHBOARD
+      ─────────────────────────────────────────────── -->
+      <main class="tab-content active" id="tab-dashboard" aria-label="Dashboard overview">
+
+        <!-- Smart Advice Banner -->
+        <div class="advice-banner" id="advice-banner" role="status" aria-live="polite">
+          <span class="advice-icon" aria-hidden="true">💡</span>
+          <p id="advice-text">Loading your financial insights…</p>
+        </div>
+
+        <!-- KPI Summary Cards (CO1: Internet Fundamentals – structured data display) -->
+        <section class="kpi-grid" aria-label="Key financial metrics">
+          <article class="kpi-card kpi-income" aria-label="Total income">
+            <div class="kpi-glow" aria-hidden="true"></div>
+            <div class="kpi-icon" aria-hidden="true">↑</div>
+            <div class="kpi-body">
+              <p class="kpi-label">Total Income</p>
+              <p class="kpi-value" id="kpi-income">₹0</p>
+              <p class="kpi-sub" id="kpi-income-sub">This month</p>
+            </div>
+          </article>
+          <article class="kpi-card kpi-expense" aria-label="Total expenses">
+            <div class="kpi-glow" aria-hidden="true"></div>
+            <div class="kpi-icon" aria-hidden="true">↓</div>
+            <div class="kpi-body">
+              <p class="kpi-label">Total Expenses</p>
+              <p class="kpi-value" id="kpi-expense">₹0</p>
+              <p class="kpi-sub" id="kpi-expense-sub">This month</p>
+            </div>
+          </article>
+          <article class="kpi-card kpi-savings" aria-label="Net savings">
+            <div class="kpi-glow" aria-hidden="true"></div>
+            <div class="kpi-icon" aria-hidden="true">◈</div>
+            <div class="kpi-body">
+              <p class="kpi-label">Net Savings</p>
+              <p class="kpi-value" id="kpi-savings">₹0</p>
+              <p class="kpi-sub" id="kpi-savings-sub">Saved this month</p>
+            </div>
+          </article>
+          <article class="kpi-card kpi-txcount" aria-label="Transaction count">
+            <div class="kpi-glow" aria-hidden="true"></div>
+            <div class="kpi-icon" aria-hidden="true">⟁</div>
+            <div class="kpi-body">
+              <p class="kpi-label">Transactions</p>
+              <p class="kpi-value" id="kpi-txcount">0</p>
+              <p class="kpi-sub">Total recorded</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Charts Row (CO5: Chart.js Integration) -->
+        <section class="charts-grid" aria-label="Financial charts">
+          <div class="chart-card" aria-label="Spending breakdown by category">
+            <header class="chart-header">
+              <h3 class="chart-title">Spending Breakdown</h3>
+              <span class="chart-tag">Doughnut</span>
+            </header>
+            <div class="chart-body doughnut-wrap">
+              <canvas id="doughnutChart" aria-label="Spending doughnut chart" role="img"></canvas>
+              <div class="doughnut-center" aria-hidden="true">
+                <span id="doughnut-total">₹0</span>
+                <small>Total Spent</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card chart-card-wide" aria-label="Monthly spending trend">
+            <header class="chart-header">
+              <h3 class="chart-title">Monthly Trend</h3>
+              <span class="chart-tag">Line Chart</span>
+            </header>
+            <div class="chart-body">
+              <canvas id="lineChart" aria-label="Monthly trend line chart" role="img"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Transactions (quick view) -->
+        <section class="recent-section" aria-label="Recent transactions">
+          <div class="section-header">
+            <h3 class="section-title">Recent Transactions</h3>
+            <a href="#" class="view-all-link" data-goto="transactions" aria-label="View all transactions">View All →</a>
+          </div>
+          <div class="tx-list" id="recent-tx-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <!-- ──────────────────────────────────────────────
+           TAB: TRANSACTIONS
+      ─────────────────────────────────────────────── -->
+      <main class="tab-content" id="tab-transactions" aria-label="All transactions" hidden>
+        <section class="tx-page-header">
+          <h3 class="section-title">All Transactions</h3>
+          <div class="tx-filters" role="group" aria-label="Filter and sort options">
+            <div class="select-wrap">
+              <select id="filter-cat" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <!-- Dynamically populated by JavaScript -->
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+            <div class="select-wrap">
+              <select id="sort-tx" aria-label="Sort transactions">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amt-desc">Highest Amount</option>
+                <option value="amt-asc">Lowest Amount</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transaction Table (CO2: Semantic HTML Tables) -->
+        <div class="table-wrap" role="region" aria-label="Transaction table" tabindex="0">
+          <table class="tx-table" aria-label="Transactions list">
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Date</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Type</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body" aria-live="polite">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+          <div class="table-empty hidden" id="table-empty" role="status">
+            <p>📭 No transactions found.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- ──────────────────────────────────────────────
+           TAB: BUDGET
+      ─────────────────────────────────────────────── -->
+      <main class="tab-content" id="tab-budget" aria-label="Budget management" hidden>
+        <section class="budget-intro">
+          <h3 class="section-title">Smart Budget Planner</h3>
+          <p class="section-sub">Set category limits and track your spending in real-time. Bars shift Green → Yellow → Red as you approach limits.</p>
+        </section>
+
+        <!-- Budget Setup Form (CO2: Forms + CO3: JS) -->
+        <div class="budget-grid" id="budget-grid" aria-label="Budget categories">
+          <!-- Rendered by JavaScript -->
+        </div>
+
+        <!-- Total Budget Summary -->
+        <div class="budget-summary-card" aria-label="Overall budget summary">
+          <div class="budget-summary-row">
+            <span>Total Budget Set</span>
+            <strong id="total-budget-set">₹0</strong>
+          </div>
+          <div class="budget-summary-row">
+            <span>Total Spent</span>
+            <strong id="total-budget-spent" class="text-danger">₹0</strong>
+          </div>
+          <div class="budget-summary-row">
+            <span>Remaining</span>
+            <strong id="total-budget-remaining" class="text-success">₹0</strong>
+          </div>
+        </div>
+      </main>
+
+      <!-- ──────────────────────────────────────────────
+           TAB: ANALYTICS
+      ─────────────────────────────────────────────── -->
+      <main class="tab-content" id="tab-analytics" aria-label="Analytics" hidden>
+        <h3 class="section-title" style="margin-bottom: 1.5rem;">Deep Analytics</h3>
+
+        <div class="analytics-grid">
+          <!-- Weekly Spending Bar Chart -->
+          <div class="chart-card" aria-label="Weekly spending bar chart">
+            <header class="chart-header">
+              <h3 class="chart-title">Weekly Spending (Last 7 Days)</h3>
+            </header>
+            <div class="chart-body">
+              <canvas id="weeklyBarChart" aria-label="Weekly bar chart" role="img"></canvas>
+            </div>
+          </div>
+
+          <!-- Category Horizontal Bar -->
+          <div class="chart-card" aria-label="Top categories chart">
+            <header class="chart-header">
+              <h3 class="chart-title">Top Categories</h3>
+            </header>
+            <div class="chart-body">
+              <canvas id="catBarChart" aria-label="Category bar chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 50/30/20 Rule Analyser -->
+        <div class="rule-card" aria-label="50-30-20 budget rule analysis">
+          <h3 class="chart-title">50 / 30 / 20 Rule Analysis</h3>
+          <p class="section-sub">A financial guideline: 50% Needs · 30% Wants · 20% Savings</p>
+          <div class="rule-bars" id="rule-bars"></div>
+        </div>
+      </main>
+
+      <!-- ──────────────────────────────────────────────
+           TAB: INCOME
+      ─────────────────────────────────────────────── -->
+      <main class="tab-content" id="tab-income" aria-label="Income management" hidden>
+        <section class="tx-page-header">
+          <h3 class="section-title">Income Entries</h3>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="btn btn-primary" id="open-add-income-btn" aria-label="Add new income">
+              <span aria-hidden="true">+</span> Add Income
+            </button>
+            <div class="tx-filters" role="group" aria-label="Filter options">
+              <div class="select-wrap">
+                <select id="filter-income-cat" aria-label="Filter by category">
+                  <option value="">All Categories</option>
+                  <!-- Dynamically populated by JavaScript -->
+                </select>
+                <span class="select-arrow" aria-hidden="true">▾</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Income Table -->
+        <div class="table-wrap" role="region" aria-label="Income table" tabindex="0">
+          <table class="tx-table" aria-label="Income entries">
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Date</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Payment Method</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="income-table-body" aria-live="polite">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+          <div class="table-empty hidden" id="income-table-empty" role="status">
+            <p>📭 No income entries found.</p>
+          </div>
+        </div>
+
+        <!-- Income Summary Card -->
+        <div class="budget-summary-card" style="margin-top: 1.5rem;" aria-label="Income summary">
+          <div class="budget-summary-row">
+            <span>Total Income</span>
+            <strong id="total-income" class="text-success">₹0</strong>
+          </div>
+          <div class="budget-summary-row">
+            <span>Average Entry</span>
+            <strong id="avg-income" class="text-success">₹0</strong>
+          </div>
+          <div class="budget-summary-row">
+            <span>Income Entries</span>
+            <strong id="count-income">0</strong>
+          </div>
+        </div>
+      </main>
+
+    </div><!-- /.main-wrap -->
+  </div><!-- /#app -->
+
+
+  <!-- ═══════════════════════════════════════════════════
+       ADD / EDIT EXPENSE MODAL  (CO4: DOM + CO2: Forms)
+  ════════════════════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="modal-overlay" role="dialog" aria-modal="true" aria-label="Add or edit expense">
+    <div class="modal glass-card">
+      <header class="modal-header">
+        <h2 class="modal-title" id="modal-title">Add Transaction</h2>
+        <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+      </header>
+
+      <form id="expense-form" novalidate aria-label="Expense form">
+        <!-- Hidden field for edit mode -->
+        <input type="hidden" id="edit-id" />
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="exp-desc">Description <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <input type="text" id="exp-desc" placeholder="e.g. Grocery run" maxlength="60" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="exp-amount">Amount <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="input-prefix" id="currency-prefix" aria-hidden="true">₹</span>
+              <input type="number" id="exp-amount" placeholder="0.00" min="0.01" step="0.01" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="exp-cat">Category <span class="required" aria-hidden="true">*</span></label>
+            <div class="select-wrap">
+              <select id="exp-cat" required>
+                <option value="">Select category</option>
+                <!-- Dynamically populated by JavaScript -->
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="exp-type">Type <span class="required" aria-hidden="true">*</span></label>
+            <div class="select-wrap">
+              <select id="exp-type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="exp-date">Date <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <input type="date" id="exp-date" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="exp-payment">Payment Method</label>
+            <div class="select-wrap">
+              <select id="exp-payment">
+                <!-- Dynamically populated by JavaScript -->
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="exp-note">Note (optional)</label>
+          <div class="input-wrap">
+            <textarea id="exp-note" placeholder="Any additional notes…" rows="2" maxlength="120"></textarea>
+          </div>
+        </div>
+
+        <p class="form-error hidden" id="form-error" role="alert">⚠ Please fill all required fields.</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-expense-btn">
+            <span class="btn-text">Save Transaction</span>
+            <span class="btn-arrow" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       ADD / EDIT INCOME MODAL  (CO4: DOM + CO2: Forms)
+  ════════════════════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="income-modal-overlay" role="dialog" aria-modal="true" aria-label="Add or edit income">
+    <div class="modal glass-card">
+      <header class="modal-header">
+        <h2 class="modal-title" id="income-modal-title">Add Income</h2>
+        <button class="modal-close" id="income-modal-close" aria-label="Close modal">✕</button>
+      </header>
+
+      <form id="income-form" novalidate aria-label="Income form">
+        <!-- Hidden field for edit mode -->
+        <input type="hidden" id="income-edit-id" />
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="inc-desc">Description <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <input type="text" id="inc-desc" placeholder="e.g. Monthly salary" maxlength="60" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="inc-amount">Amount <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="input-prefix" id="income-currency-prefix" aria-hidden="true">₹</span>
+              <input type="number" id="inc-amount" placeholder="0.00" min="0.01" step="0.01" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="inc-cat">Category <span class="required" aria-hidden="true">*</span></label>
+            <div class="select-wrap">
+              <select id="inc-cat" required>
+                <option value="">Select category</option>
+                <!-- Dynamically populated by JavaScript -->
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="inc-payment">Payment Method</label>
+            <div class="select-wrap">
+              <select id="inc-payment">
+                <!-- Dynamically populated by JavaScript -->
+              </select>
+              <span class="select-arrow" aria-hidden="true">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="inc-date">Date <span class="required" aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <input type="date" id="inc-date" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="inc-note">Note (optional)</label>
+            <div class="input-wrap">
+              <input type="text" id="inc-note" placeholder="Any additional notes…" maxlength="120" />
+            </div>
+          </div>
+        </div>
+
+        <p class="form-error hidden" id="income-form-error" role="alert">⚠ Please fill all required fields.</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="income-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-income-btn">
+            <span class="btn-text">Save Income</span>
+            <span class="btn-arrow" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Delete Confirm Modal -->
+  <div class="modal-overlay hidden" id="delete-overlay" role="dialog" aria-modal="true" aria-label="Confirm delete">
+    <div class="modal modal-sm glass-card">
+      <h3 class="modal-title">Delete Transaction?</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0.75rem 0 1.5rem;">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancel-delete">Cancel</button>
+        <button class="btn btn-danger" id="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
